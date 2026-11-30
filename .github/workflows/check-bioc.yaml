@@ -20,7 +20,7 @@ jobs:
     name: Bioconductor Check (${{ matrix.bioc_version }})
 
     runs-on: ubuntu-latest
-    
+
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
@@ -59,7 +59,9 @@ jobs:
       - name: Install BiocManager and dependencies
         run: |
           remotes::install_cran("BiocManager")
-          BiocManager::install(version = "${{ matrix.bioc_version }}", ask = FALSE)
+          if("${{ matrix.bioc_version }}" == "devel") {
+            BiocManager::install(version = "devel", ask = FALSE)
+          } 
           BiocManager::install(c("BiocCheck", "BiocGenerics"))
           remotes::install_deps(dependencies = TRUE, repos = BiocManager::repositories())
         shell: Rscript {0}
