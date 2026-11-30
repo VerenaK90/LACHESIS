@@ -8,10 +8,19 @@ name: Bioconductor-check
 
 jobs:
   check-bioc:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - r_version: release
+            bioc_version: release
+          - r_version: devel
+            bioc_version: devel
+
+    name: Bioconductor Check (${{ matrix.bioc_version }})
+
     runs-on: ubuntu-latest
-
-    name: Bioconductor Check
-
+    
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
@@ -23,7 +32,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r@v2
         with:
-          r-version: 'devel'
+          r-version: ${{ matrix.r_version }}
           use-public-rspm: true
 
       - name: Query dependencies
@@ -50,7 +59,7 @@ jobs:
       - name: Install BiocManager and dependencies
         run: |
           remotes::install_cran("BiocManager")
-          BiocManager::install(version = "devel")
+          BiocManager::install(version = "${{ matrix.bioc_version }}", ask = FALSE)
           BiocManager::install(c("BiocCheck", "BiocGenerics"))
           remotes::install_deps(dependencies = TRUE, repos = BiocManager::repositories())
         shell: Rscript {0}
