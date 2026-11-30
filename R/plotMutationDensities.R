@@ -24,7 +24,7 @@
 #' diploid genome (e.g., 3.2 SNVs/day in neuroblastoma).
 #' @param output.file optional; will save the plot.
 #' @param ref.build Reference genome. Default `hg19`.
-#' Can be `hg18`, `hg19` or `hg38`.
+#' Can be `hg18`, `hg19`, `hg38` or `mm10`.
 #' @param ... further arguments and parameters passed to other
 #' LACHESIS functions.
 #' @return graphs with mutation densitiy at ECA and MRCA as well as
@@ -76,7 +76,7 @@ plotMutationDensities <- function(mrcaObj = NULL, samp.name = NULL,
     }
 
     ref.build <- match.arg(
-        arg = ref.build, choices = c("hg19", "hg18", "hg38"),
+        arg = ref.build, choices = c("hg19", "hg18", "hg38", "mm10"),
         several.ok = FALSE
     )
 
@@ -178,13 +178,17 @@ plotMutationDensities <- function(mrcaObj = NULL, samp.name = NULL,
 
 
     # Timeline summary
-    chrom_all <- as.character(seq_len(22))
+    if (ref.build == "mm10") {
+        chrom_all <- as.character(c(seq_len(19), "X", "Y"))
+    } else {
+        chrom_all <- as.character(c(seq_len(22), "X", "Y"))
+    }
     chrom_palette <- c(
         "#1F77B4FF", "#F15854", "#9467BDFF", "#E73F74FF", "#FFBB78FF",
         "#2D6D66FF", "#98DF8AFF", "#D62728FF", "#FF9896FF", "#A0CBE8FF",
         "#8C564BFF", "#C49C94FF", "#F7B6D2FF", "#7F7F7FFF", "#E377C2FF",
         "#C7C7C7FF", "#17BECFFF", "#BCBD22FF", "#FF8800", "#1A476FFF",
-        "#F2B701FF", "#4B5320"
+        "#F2B701FF", "#4B5320", "#4D4D4D", "#252525" 
     )
 
     chrom_colors <- setNames(chrom_palette, chrom_all)
@@ -381,8 +385,15 @@ plotMutationDensities <- function(mrcaObj = NULL, samp.name = NULL,
             17500000, 18000000, 36500000, 36000000, 38000000, 18500000,
             27500000, 29000000, 14000000, 12000000, 61000000, 17500000
         )
+    } else if (build == "mm10") {
+      centromeres <- c(
+        3000000, 3000000, 3000000, 3000000, 3000000, 3000000,
+        3000000, 3000000, 3000000, 3000000, 3000000, 3000000,
+        3000000, 3000000, 3000000, 3000000, 3000000, 3000000,
+        3000000, 3000000, 90000
+      )
     } else {
-        stop("Available reference builds: hg18, hg19, hg38")
+        stop("Available reference builds: hg18, hg19, hg38, mm10")
     }
 
     data.table(
