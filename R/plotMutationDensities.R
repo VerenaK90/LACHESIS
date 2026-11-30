@@ -178,13 +178,17 @@ plotMutationDensities <- function(mrcaObj = NULL, samp.name = NULL,
 
 
     # Timeline summary
-    chrom_all <- as.character(seq_len(22))
+    if (ref.build == "mm10") {
+        chrom_all <- as.character(c(seq_len(19), "X", "Y"))
+    } else {
+        chrom_all <- as.character(c(seq_len(22), "X", "Y"))
+    }
     chrom_palette <- c(
         "#1F77B4FF", "#F15854", "#9467BDFF", "#E73F74FF", "#FFBB78FF",
         "#2D6D66FF", "#98DF8AFF", "#D62728FF", "#FF9896FF", "#A0CBE8FF",
         "#8C564BFF", "#C49C94FF", "#F7B6D2FF", "#7F7F7FFF", "#E377C2FF",
         "#C7C7C7FF", "#17BECFFF", "#BCBD22FF", "#FF8800", "#1A476FFF",
-        "#F2B701FF", "#4B5320"
+        "#F2B701FF", "#4B5320", "#4D4D4D", "#252525" 
     )
 
     chrom_colors <- setNames(chrom_palette, chrom_all)

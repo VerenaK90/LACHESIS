@@ -491,8 +491,13 @@ plotNB <- function(nb = NULL, snvClonality = NULL, ref.build = "hg19",
     segs <- .transformSegments(segmentedData = segs, build = ref.build)
 
     contig_lens <- cumsum(.getContigLens(build = ref.build))
+    if (ref.build == "mm10") {
+        chrom_all <- c(seq_len(19), "X", "Y")
+    } else {
+        chrom_all <- c(seq_len(22), "X", "Y")
+    }
     contig_lens_dt <- data.table(
-        Chromosome = c(seq_len(22), "X", "Y"),
+        Chromosome = chrom_all,
         mid = c(
             contig_lens[1] / 2,
             (contig_lens[-length(contig_lens)] +
@@ -766,26 +771,20 @@ plotNB <- function(nb = NULL, snvClonality = NULL, ref.build = "hg19",
     segmentedData[, Start_Position := as.numeric(as.character(Start_Position))]
     segmentedData[, End_Position := as.numeric(as.character(End_Position))]
 
-    # Replace chr x and y with numeric value (23 and 24) for better ordering
+    # Replace chr x and y with numeric value for better ordering
     segmentedData$Chromosome <- gsub(
         pattern = "chr", replacement = "",
         x = segmentedData$Chromosome,
         fixed = TRUE
     )
-    segmentedData$Chromosome <- gsub(
-        pattern = "X", replacement = "23",
-        x = segmentedData$Chromosome, fixed = TRUE
-    )
-    segmentedData$Chromosome <- gsub(
-        pattern = "Y", replacement = "24",
-        x = segmentedData$Chromosome, fixed = TRUE
-    )
+    n.contigs <- length(chr.lens)
+    segmentedData$Chromosome[segmentedData$Chromosome == "X"] <- as.character(n.contigs - 1)
+    segmentedData$Chromosome[segmentedData$Chromosome == "Y"] <- as.character(n.contigs)
 
     segmentedData$Chromosome <- factor(
         x = segmentedData$Chromosome,
-        levels = seq_len(24), labels = seq_len(24)
+        levels = as.character(seq_len(n.contigs))
     )
-
     segmentedData <- segmentedData[order(Chromosome, Start_Position,
         decreasing = FALSE
     )]

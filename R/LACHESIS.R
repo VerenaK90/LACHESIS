@@ -218,7 +218,12 @@ LACHESIS <- function(input.files = NULL, ids = NULL, vcf.tumor.ids = NULL,
         several.ok = FALSE
     )
 
-    incl.chr <- setdiff(seq_len(22), excl.chr)
+    autosomes <- if (ref.build == "mm10") {
+        seq_len(19)
+    } else {
+        seq_len(22)
+    }
+    incl.chr <- setdiff(autosomes, excl.chr)
     if (!ignore.XY) {
         incl.chr <- c(incl.chr, "X", "Y")
     }
